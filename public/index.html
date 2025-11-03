@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShqipEagle - Subscriber Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: #000;
+            color: #fff;
+            position: relative;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0e1e 25%, #0f1419 50%, #1e0a1a 75%, #0a0a0a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0 20px;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 30px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .logo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff0000, #cc0000, #ff3333);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 90px;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.6),
+                        0 0 100px rgba(255, 0, 0, 0.4),
+                        inset 0 0 60px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 60px rgba(255, 0, 0, 0.6),
+                           0 0 100px rgba(255, 0, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 80px rgba(255, 0, 0, 0.8),
+                           0 0 120px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b, #ffd700, #ff6b6b, #ff0000);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 4s linear infinite;
+            letter-spacing: 8px;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #aaa;
+            margin-top: 15px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-15px) scale(1.05);
+            border-color: rgba(255, 0, 0, 0.6);
+            box-shadow: 0 25px 70px rgba(255, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.5));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff0000, #ff6b6b, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .quote-section {
+            margin: 50px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .quote-card {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.1), rgba(255, 107, 107, 0.05));
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            border-radius: 25px;
+            padding: 40px 35px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .quote-card::before {
+            content: '"';
+            position: absolute;
+            font-size: 150px;
+            top: -20px;
+            left: 20px;
+            color: rgba(255, 0, 0, 0.2);
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+
+        .quote-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .quote-author {
+            font-size: 1rem;
+            color: #ff6b6b;
+            font-weight: 700;
+            text-align: right;
+            letter-spacing: 1px;
+        }
+
+        .motivation-box {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.15), rgba(255, 215, 0, 0.1));
+            border: 3px solid rgba(255, 0, 0, 0.4);
+            border-radius: 25px;
+            padding: 50px 40px;
+            margin: 40px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(255, 0, 0, 0.3);
+        }
+
+        .motivation-box::before,
+        .motivation-box::after {
+            content: '⚡';
+            position: absolute;
+            font-size: 60px;
+            animation: twinkle 2s infinite;
+        }
+
+        .motivation-box::before {
+            top: 15px;
+            left: 30px;
+        }
+
+        .motivation-box::after {
+            bottom: 15px;
+            right: 30px;
+            animation-delay: 1s;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.3) rotate(20deg); }
+        }
+
+        .motivation-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.6;
+            animation: slideIn 1s ease;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .progress-section {
+            margin: 40px 0;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b, #ffd700, #ff6b6b, #ff0000);
+            background-size: 300% 100%;
+            animation: progressGlow 3s linear infinite;
+            transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        @keyframes progressGlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .milestone-text {
+            text-align: center;
+            color: #fff;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .milestone-badges {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.2), rgba(255, 215, 0, 0.2));
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            animation: badgePulse 2s infinite;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .badge.achieved {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 0, 0, 0.3));
+            border-color: #ffd700;
+            animation: badgeGlow 2s infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes badgeGlow {
+            0%, 100% { box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 5px 30px rgba(255, 215, 0, 0.7); }
+        }
+
+        .glow-effect {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(120px);
+            opacity: 0.4;
+        }
+
+        .glow-1 {
+            top: 10%;
+            left: 5%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.8), transparent);
+            animation: moveGlow1 20s ease-in-out infinite;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: 5%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.6), transparent);
+            animation: moveGlow2 15s ease-in-out infinite;
+        }
+
+        .glow-3 {
+            top: 50%;
+            left: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.5), transparent);
+            animation: moveGlow3 18s ease-in-out infinite;
+        }
+
+        @keyframes moveGlow1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(150px, 100px); }
+        }
+
+        @keyframes moveGlow2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-120px, -80px); }
+        }
+
+        @keyframes moveGlow3 {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-30%, -70%); }
+        }
+
+        .social-link {
+            display: inline-block;
+            margin: 30px 0;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.6);
+            background: linear-gradient(135deg, #ff3333, #ff0000);
+        }
+
+        .social-link i {
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3rem;
+                letter-spacing: 4px;
+            }
+            .logo-container {
+                width: 140px;
+                height: 140px;
+            }
+            .stat-value {
+                font-size: 2.5rem;
+            }
+            .motivation-text {
+                font-size: 1.5rem;
+            }
+            .quote-text {
+                font-size: 1.2rem;
+            }
+            .stats-grid,
+            .quote-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="glow-effect glow-1"></div>
+    <div class="glow-effect glow-2"></div>
+    <div class="glow-effect glow-3"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-crow" style="color: #fff;"></i>
+                </div>
+            </div>
+            <h1>SHQIPEAGLE</h1>
+            <p class="subtitle"><i class="fas fa-chart-line"></i> SUBSCRIBER TRACKER PRO</p>
+            <a href="https://www.youtube.com/@xShqipEagle" target="_blank" class="social-link">
+                <i class="fab fa-youtube"></i> SUBSCRIBE NOW
+            </a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" style="animation-delay: 0.1s;">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value" id="subscriber-count">---</div>
+                <div class="stat-label">SUBSCRIBERS</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.2s;">
+                <div class="stat-icon"><i class="fas fa-video"></i></div>
+                <div class="stat-value" id="video-count">---</div>
+                <div class="stat-label">VIDEOS</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.3s;">
+                <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                <div class="stat-value" id="view-count">---</div>
+                <div class="stat-label">TOTAL VIEWS</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.4s;">
+                <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                <div class="stat-value" id="avg-views">---</div>
+                <div class="stat-label">AVG VIEWS</div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="milestone-text" id="milestone-text">Në rrugë për 1,000 subscribers! 🎯</div>
+            
+            <div class="milestone-badges" id="milestone-badges">
+                <span class="badge">100 <i class="fas fa-trophy"></i></span>
+                <span class="badge">500 <i class="fas fa-medal"></i></span>
+                <span class="badge">1K <i class="fas fa-star"></i></span>
+                <span class="badge">5K <i class="fas fa-crown"></i></span>
+                <span class="badge">10K <i class="fas fa-gem"></i></span>
+            </div>
+        </div>
+
+        <div class="motivation-box">
+            <p class="motivation-text" id="motivation-text">Duke ngarkuar...</p>
+        </div>
+
+        <div class="quote-section">
+            <div class="quote-card" style="animation-delay: 0.2s;">
+                <p class="quote-text" id="goggins-quote">Suffering is the true test of life.</p>
+                <p class="quote-author">— DAVID GOGGINS</p>
+            </div>
+            <div class="quote-card" style="animation-delay: 0.4s;">
+                <p class="quote-text" id="hustle-quote">Success isn't overnight. Keep grinding.</p>
+                <p class="quote-author">— HUSTLE CULTURE</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.createParticles();
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticles() {
+                const particleCount = 150;
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.7,
+                        vy: (Math.random() - 0.5) * 0.7,
+                        radius: Math.random() * 2.5 + 1,
+                        opacity: Math.random() * 0.6 + 0.2,
+                        hue: Math.random() * 60
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.particles.forEach(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+
+                    if (particle.x < 0 || particle.x > this.canvas.width) particle.vx *= -1;
+                    if (particle.y < 0 || particle.y > this.canvas.height) particle.vy *= -1;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `hsla(${particle.hue}, 100%, 50%, ${particle.opacity})`;
+                    this.ctx.fill();
+                });
+
+                this.particles.forEach((p1, i) => {
+                    this.particles.slice(i + 1).forEach(p2 => {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 120) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p1.x, p1.y);
+                            this.ctx.lineTo(p2.x, p2.y);
+                            this.ctx.strokeStyle = `rgba(255, 0, 0, ${0.3 * (1 - distance / 120)})`;
+                            this.ctx.lineWidth = 1.5;
+                            this.ctx.stroke();
+                        }
+                    });
+                });
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        const gogginsQuotes = [
+            "Suffering is the true test of life.",
+            "You are in danger of living a life so comfortable that you die without ever realizing your true potential.",
+            "Don't stop when you're tired. Stop when you're done.",
+            "The only way you gain mental toughness is to do things you're not happy doing.",
+            "We live in an external world. Everything is about what we look like, not what we really are.",
+            "If you can see yourself doing something, you can do it. If you can't see yourself doing it, usually you can't achieve it.",
+            "Motivation is crap. Motivation comes and goes. When you're driven, whatever is in front of you will get destroyed.",
+            "It won't always go your way, so you can't get trapped in this idea that just because you've imagined a possibility for yourself that you somehow deserve it.",
+            "Everyone fails sometimes and life isn't supposed to be fair, much less bend to your every whim.",
+            "The most important conversations you'll ever have are the ones you'll have with yourself.",
+            "You are giving up instead of getting hard. You have to remember all the stuff you've gone through to get to where you are now.",
+            "We're either getting better or we're getting worse.",
+            "Stop making excuses. Stop being a victim. Take personal responsibility.",
+            "Everyday do something that makes you uncomfortable.",
+            "Be uncommon amongst uncommon people.",
+            "The only person who was going to turn my life around was me.",
+            "Embracing the suck is about pushing yourself to do things that are uncomfortable.",
+            "The ticket to victory often comes down to bringing your very best when you feel your worst.",
+            "We all have the ability to come from nothing to something.",
+            "Life is one big tug of war between mediocrity and trying to find your best self."
+        ];
+
+        const hustleQuotes = [
+            "Success isn't overnight. Keep grinding.",
+            "While they sleep, you work. While they party, you grind.",
+            "Your comfort zone will kill your dreams.",
+            "Excuses don't build empires.",
+            "The grind never stops. Rest when you're dead.",
+            "Winners focus on winning. Losers focus on winners.",
+            "Hard work beats talent when talent doesn't work hard.",
+            "Every champion was once a contender that refused to give up.",
+            "Dream bigger. Work harder. Stay focused.",
+            "Success is the sum of small efforts repeated day in and day out.",
+            "Don't watch the clock; do what it does. Keep going.",
+            "The difference between who you are and who you want to be is what you do.",
+            "Hustle until your haters ask if you're hiring.",
+            "Great things never come from comfort zones.",
+            "Success doesn't just find you. You have to go out and get it.",
+            "The only limit to our realization of tomorrow is our doubts of today.",
+            "Don't stop until you're proud.",
+            "Work hard in silence, let success make the noise.",
+            "If you get tired, learn to rest, not quit.",
+            "Be so good they can't ignore you."
+        ];
+
+        const motivationalMessages = [
+            "🔥 Çdo subscriber është një hap më afër suksesit!",
+            "⭐ Vazhdoni punën e shkëlqyer, ShqipEagle!",
+            "💪 Komuniteti po rritet - ju jeni të pabesueshëm!",
+            "🚀 Ëndrrat po bëhen realitet, një subscriber në një kohë!",
+            "🎯 Fokusi dhe përkushtimi ju çon përpara!",
+            "✨ Çdo subscriber të ri sjell energji të re!",
+            "🏆 Suksesi është rezultat i punës së palodhur!",
+            "🌟 Yjet janë duke u rreshtuar për ju!",
+            "💎 Përmbajtja juaj është e çmuar - njerëzit po vënë re!",
+            "🎪 Çdo subscriber është një festë e vogël!",
+            "🔮 E ardhmja është e ndritshme për ShqipEagle!",
+            "🎨 Kreativiteti juaj po frymëzon mijëra!",
+            "🌈 Mbani shpirtin lart - rritja vazhdon!",
+            "🎵 Harmonia e suksesit po luhet!",
+            "🏅 Ju meritoni çdo subscriber që merrni!",
+            "🌺 Lulëzoni dhe rrini të fortë!",
+            "🎁 Çdo subscriber është një dhuratë!",
+            "🔔 Rrini të lidhur - më të mirët po vijnë!",
+            "💫 Shkëlqimi juaj po ndriçon internetin!",
+            "🎬 Përmbajtja juaj është magjike!",
+            "⚡ Energjia juaj është ngjitëse!",
+            "🎯 Target achieved! Tani për më shumë!",
+            "🔥 Keep the fire burning!",
+            "💪 Strength and dedication pays off!",
+            "🌟 You're a rising star!"
+        ];
+
+        let currentSubscribers = 0;
+
+        const particleSystem = new ParticleSystem(document.getElementById('particles-canvas'));
+
+        function createConfetti() {
+            const colors = ['#ff0000', '#ff6b6b', '#ffd700', '#fff', '#ff1493', '#00ff00'];
+            const confettiCount = 150;
+            const container = document.body;
+
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = Math.random() * 15 + 5 + 'px';
+                confetti.style.height = Math.random() * 15 + 5 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-20px';
+                confetti.style.opacity = '1';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.zIndex = '9999';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                container.appendChild(confetti);
+
+                const duration = Math.random() * 3 + 2;
+                const endX = (Math.random() - 0.5) * 300;
+                
+                confetti.animate([
+                    { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate(${endX}px, ${window.innerHeight + 100}px) rotate(${Math.random() * 1080}deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+
+        function animateValue(element, start, end, duration) {
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString();
+            }, 16);
+        }
+
+        function updateMotivationalMessage() {
+            const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+            const messageElement = document.getElementById('motivation-text');
+            messageElement.style.animation = 'none';
+            setTimeout(() => {
+                messageElement.textContent = randomMessage;
+                messageElement.style.animation = 'slideIn 1s ease';
+            }, 50);
+        }
+
+        function updateGogginsQuote() {
+            const randomQuote = gogginsQuotes[Math.floor(Math.random() * gogginsQuotes.length)];
+            const quoteElement = document.getElementById('goggins-quote');
+            quoteElement.style.animation = 'none';
+            setTimeout(() => {
+                quoteElement.textContent = randomQuote;
+                quoteElement.style.animation = 'fadeInUp 1s ease';
+            }, 50);
+        }
+
+        function updateHustleQuote() {
+            const randomQuote = hustleQuotes[Math.floor(Math.random() * hustleQuotes.length)];
+            const quoteElement = document.getElementById('hustle-quote');
+            quoteElement.style.animation = 'none';
+            setTimeout(() => {
+                quoteElement.textContent = randomQuote;
+                quoteElement.style.animation = 'fadeInUp 1s ease';
+            }, 50);
+        }
+
+        function updateProgress(subscribers) {
+            const milestones = [100, 500, 1000, 5000, 10000, 50000, 100000];
+            let nextMilestone = milestones.find(m => m > subscribers) || 1000000;
+            let prevMilestone = milestones.reverse().find(m => m <= subscribers) || 0;
+            milestones.reverse();
+
+            const progress = ((subscribers - prevMilestone) / (nextMilestone - prevMilestone)) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('milestone-text').textContent = 
+                `Në rrugë për ${nextMilestone.toLocaleString()} subscribers! 🎯 (${Math.floor(progress)}%)`;
+
+            const badges = document.querySelectorAll('.badge');
+            milestones.slice(0, 5).forEach((milestone, index) => {
+                if (subscribers >= milestone) {
+                    badges[index].classList.add('achieved');
+                } else {
+                    badges[index].classList.remove('achieved');
+                }
+            });
+        }
+
+        async function fetchChannelStats() {
+            try {
+                const response = await fetch('/api/channel-stats');
+                const data = await response.json();
+
+                const subscriberElement = document.getElementById('subscriber-count');
+                const videoElement = document.getElementById('video-count');
+                const viewElement = document.getElementById('view-count');
+                const avgViewsElement = document.getElementById('avg-views');
+
+                const newSubscribers = parseInt(data.subscriberCount);
+                const videoCount = parseInt(data.videoCount);
+                const viewCount = parseInt(data.viewCount);
+                
+                if (currentSubscribers === 0) {
+                    subscriberElement.textContent = newSubscribers.toLocaleString();
+                } else if (newSubscribers !== currentSubscribers) {
+                    animateValue(subscriberElement, currentSubscribers, newSubscribers, 1000);
+                    
+                    if (newSubscribers > currentSubscribers) {
+                        createConfetti();
+                        updateMotivationalMessage();
+                    }
+                }
+                
+                currentSubscribers = newSubscribers;
+
+                animateValue(videoElement, 0, videoCount, 800);
+                animateValue(viewElement, 0, viewCount, 1200);
+                
+                const avgViews = videoCount > 0 ? Math.floor(viewCount / videoCount) : 0;
+                animateValue(avgViewsElement, 0, avgViews, 1000);
+
+                updateProgress(newSubscribers);
+                if (currentSubscribers === 0 || Math.random() < 0.3) {
+                    updateMotivationalMessage();
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        fetchChannelStats();
+        setInterval(fetchChannelStats, 10000);
+        setInterval(updateMotivationalMessage, 20000);
+        setInterval(updateGogginsQuote, 25000);
+        setInterval(updateHustleQuote, 30000);
+
+        updateGogginsQuote();
+        updateHustleQuote();
+    </script>
+</body>
+</html>
